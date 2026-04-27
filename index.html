@@ -674,7 +674,7 @@ const SEED = {
   '12-2025': { days:{}, special:[], debt:0, card:0 },
 };
 
-let currentKey = '03-2026';
+let currentKey = localStorage.getItem('zarplt_month') || '03-2026';
 let data = {};
 let _saveTimer = null;
 let _binId = JSONBIN_BIN_ID || localStorage.getItem(JSONBIN_BIN_ID_KEY) || null;
@@ -734,6 +734,16 @@ function initData() {
   }
   fillDefaults();
   rebuildSelect();
+  // Якщо збережений місяць не існує в MONTHS — відкриваємо останній доступний
+  if (!MONTHS[currentKey]) {
+    const keys = Object.keys(MONTHS).sort((a, b) => {
+      const [ma,ya] = a.split('-').map(Number);
+      const [mb,yb] = b.split('-').map(Number);
+      return ya !== yb ? ya - yb : ma - mb;
+    });
+    currentKey = keys[keys.length - 1];
+    localStorage.setItem('zarplt_month', currentKey);
+  }
   render();
   setStatus('', '');
 
@@ -853,6 +863,7 @@ function getDaysInMonth(year, month) {
 
 function switchMonth() {
   currentKey = document.getElementById('monthSelect').value;
+  localStorage.setItem('zarplt_month', currentKey);
   render();
 }
 
@@ -864,6 +875,7 @@ function addMonth() {
   MONTHS[val] = { name: `${MONTH_NAMES[+mm]} ${yyyy}`, year: +yyyy, month: +mm };
   data[val] = { days:{}, special:[], debt:0, card:0 };
   currentKey = val;
+  localStorage.setItem('zarplt_month', currentKey);
   rebuildSelect();
   render();
   autoSave(); // ← тут збережеться data._months з новим місяцем
