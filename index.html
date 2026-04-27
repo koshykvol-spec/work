@@ -56,7 +56,6 @@
     padding: 0 12px 40px;
   }
 
-  /* HEADER */
   .header {
     display: flex;
     align-items: center;
@@ -129,7 +128,6 @@
 
   .btn-add-month:hover { opacity: 0.85; }
 
-  /* SUMMARY CARDS */
   .summary {
     display: grid;
     grid-template-columns: repeat(4, 1fr);
@@ -171,7 +169,6 @@
     font-family: var(--mono);
   }
 
-  /* SPECIAL ENTRIES */
   .special-section {
     background: var(--surface);
     border: 1px solid var(--border);
@@ -197,29 +194,6 @@
     flex-wrap: wrap;
   }
 
-  .special-row label {
-    font-family: var(--mono);
-    font-size: 0.72rem;
-    color: var(--text);
-    min-width: 120px;
-  }
-
-  .special-row input[type="number"],
-  .special-row input[type="text"] {
-    background: var(--surface2);
-    border: 1px solid var(--border);
-    color: var(--text);
-    font-family: var(--mono);
-    font-size: 0.78rem;
-    padding: 4px 7px;
-    border-radius: 5px;
-    width: 110px;
-    outline: none;
-    transition: border-color 0.15s;
-  }
-
-  .special-row input:focus { border-color: var(--accent); }
-
   .btn-add-special {
     background: transparent;
     border: 1px dashed var(--border);
@@ -234,7 +208,6 @@
   }
   .btn-add-special:hover { border-color: var(--accent2); color: var(--accent2); }
 
-  /* DEBT / PAYOUT */
   .payout-row {
     display: grid;
     grid-template-columns: 1fr 1fr 1fr;
@@ -289,7 +262,6 @@
     margin-top: 2px;
   }
 
-  /* TABLE */
   .table-wrapper {
     overflow-x: auto;
     overflow-y: auto;
@@ -306,9 +278,7 @@
     min-width: 600px;
   }
 
-  thead tr {
-    background: var(--surface2);
-  }
+  thead tr { background: var(--surface2); }
 
   thead th {
     position: sticky;
@@ -334,16 +304,9 @@
 
   thead th:first-child { text-align: left; padding-left: 10px; }
 
-  /* Вертикальні розділювачі між групами ставка+коментар */
-  tbody td, tfoot td {
-    border-right: 1px solid var(--border);
-  }
+  tbody td, tfoot td { border-right: 1px solid var(--border); }
   tbody td:last-child, tfoot td:last-child { border-right: none; }
-
-  /* Жирний розділювач перед кожною ставкою */
-  td.qty-cell, th.rate {
-    border-left: 2px solid var(--border) !important;
-  }
+  td.qty-cell, th.rate { border-left: 2px solid var(--border) !important; }
 
   tbody tr {
     border-bottom: 1px solid var(--border);
@@ -352,7 +315,6 @@
 
   tbody tr:last-child { border-bottom: none; }
   tbody tr:hover { background: var(--surface2); }
-
   tbody tr.weekend { opacity: 0.5; }
 
   tbody td {
@@ -400,7 +362,7 @@
     transition: all 0.15s;
   }
 
-  input.qty:hover { border-color: var(--border); background: transparent; }
+  input.qty:hover { border-color: var(--border); }
   input.qty:focus { border-color: var(--accent); background: var(--surface2); }
 
   input.comment {
@@ -416,7 +378,7 @@
     transition: all 0.15s;
   }
 
-  input.comment:hover { border-color: var(--border); background: transparent; }
+  input.comment:hover { border-color: var(--border); }
   input.comment:focus { border-color: var(--accent); background: var(--surface2); color: var(--text); }
 
   .suggestions {
@@ -447,7 +409,6 @@
   .suggestion-item:last-child { border-bottom: none; }
   .suggestion-item:hover { background: var(--surface); color: var(--accent); }
 
-  /* FOOTER ROW */
   tfoot tr {
     background: var(--surface2);
     border-top: 2px solid var(--border);
@@ -473,7 +434,6 @@
 
   tfoot td.grand { color: var(--accent); font-size: 1.1rem; }
 
-  /* PRINT / SAVE */
   .actions {
     display: flex;
     gap: 10px;
@@ -494,33 +454,27 @@
   }
 
   .btn:hover { opacity: 0.82; }
-
   .btn-primary { background: var(--accent); color: #000; }
   .btn-secondary { background: var(--surface2); color: var(--text); border: 1px solid var(--border); }
   .btn-danger { background: transparent; color: var(--red); border: 1px solid var(--red); }
 
-  /* MOBILE */
   @media (max-width: 768px) {
     body { padding: 0 8px 40px; }
-
     .header { padding: 8px 12px; margin-left: -8px; margin-right: -8px; margin-bottom: 16px; }
     .header-left h1 { font-size: 0.85rem; }
     .header-left p { font-size: 0.65rem; }
     .month-selector select { font-size: 0.75rem; padding: 5px 8px; padding-right: 24px; }
     .btn-add-month { font-size: 0.7rem; padding: 5px 10px; }
     .theme-toggle { font-size: 0.85rem; padding: 5px 8px; }
-
     .summary { grid-template-columns: repeat(2, 1fr); gap: 6px; margin-bottom: 10px; }
     .card { padding: 8px 10px; border-radius: 6px; }
     .card-value { font-size: 0.95rem; }
     .card-label { font-size: 0.55rem; }
-
     .special-section { padding: 8px 10px; margin-bottom: 8px; }
     .payout-row { gap: 6px; margin-bottom: 10px; }
     .payout-card { padding: 8px 10px; min-width: 100px; }
     .payout-card input { font-size: 0.82rem; padding: 4px 6px; }
     .na-ruky-value { font-size: 0.95rem; }
-
     table { font-size: 0.82rem; min-width: 480px; }
     thead th { font-size: 0.6rem; padding: 6px 3px; }
     tbody td { padding: 1px 2px; }
@@ -531,9 +485,17 @@
     input.comment { font-size: 0.68rem; width: 90px; }
     tfoot td { font-size: 0.82rem; padding: 6px 2px; }
     tfoot td.grand { font-size: 0.95rem; }
-
     .actions { gap: 6px; margin-top: 14px; }
     .btn { font-size: 0.72rem; padding: 7px 12px; }
+  }
+
+  @media (max-width: 600px) {
+    .summary { grid-template-columns: repeat(2, 1fr); }
+    .payout-row { grid-template-columns: 1fr 1fr; }
+    .payout-card.na-ruky-card { grid-column: 1 / -1; }
+    input.comment { width: 90px; font-size: 0.7rem; }
+    input.qty { width: 42px; font-size: 0.82rem; }
+    table { min-width: 480px; }
   }
 
   @media (max-width: 420px) {
@@ -545,19 +507,6 @@
   @media print {
     body { background: white; color: black; padding: 10px; }
     .actions, .btn-add-month, .btn-add-special { display: none; }
-  }
-
-  /* MOBILE */
-  @media (max-width: 600px) {
-    .summary { grid-template-columns: repeat(2, 1fr); }
-    .payout-row { grid-template-columns: 1fr 1fr; }
-    .payout-card.na-ruky-card { grid-column: 1 / -1; }
-    .header-left h1 { font-size: 0.9rem; }
-    .month-selector select { font-size: 0.78rem; padding: 5px 8px; }
-    .btn-add-month { font-size: 0.72rem; padding: 5px 10px; }
-    input.comment { width: 90px; font-size: 0.7rem; }
-    input.qty { width: 42px; font-size: 0.82rem; }
-    table { min-width: 480px; }
   }
 </style>
 </head>
@@ -571,18 +520,11 @@
   </div>
   <div class="month-selector">
     <button class="theme-toggle" id="themeBtn" onclick="toggleTheme()">☀️</button>
-    <select id="monthSelect" onchange="switchMonth()">
-      <option value="10-2025">Жовтень 2025</option>
-      <option value="11-2025">Листопад 2025</option>
-      <option value="12-2025">Грудень 2025</option>
-      <option value="02-2026">Лютий 2026</option>
-      <option value="03-2026" selected>Березень 2026</option>
-    </select>
+    <select id="monthSelect" onchange="switchMonth()"></select>
     <button class="btn-add-month" onclick="addMonth()">+ Місяць</button>
   </div>
 </div>
 
-<!-- Summary -->
 <div class="summary">
   <div class="card">
     <div class="card-label">За місяць</div>
@@ -604,14 +546,12 @@
   </div>
 </div>
 
-<!-- Special entries (ноути) -->
 <div class="special-section">
   <h3>Додаткові нарахування</h3>
   <div id="specialEntries"></div>
   <button class="btn-add-special" onclick="addSpecialEntry()">+ Додати рядок</button>
 </div>
 
-<!-- Debt / payout -->
 <div class="payout-row">
   <div class="payout-card">
     <label>Борг</label>
@@ -627,7 +567,6 @@
   </div>
 </div>
 
-<!-- Main table -->
 <div class="table-wrapper">
   <table id="mainTable">
     <thead>
@@ -663,29 +602,41 @@
   </table>
 </div>
 
-
+<div class="actions">
+  <button class="btn btn-primary" onclick="saveData()">💾 Зберегти зараз</button>
+  <button class="btn btn-secondary" onclick="exportCSV()">📥 Експорт CSV</button>
+  <button class="btn btn-danger" onclick="clearMonth()">🗑 Очистити місяць</button>
+</div>
 
 <script>
 // =============================================
-// НАЛАШТУВАННЯ ХМАРНОГО СХОВИЩА (JSONBin.io)
+// НАЛАШТУВАННЯ
+// localStorage = основне сховище (завжди)
+// JSONBin      = фонова синхронізація (якщо доступний)
 // =============================================
 const JSONBIN_MASTER_KEY = '$2a$10$gDK/9iGL81uYz7ojy1OgcuaExN9iPyogQzxhVb3N2N4w644cEPf8C';
-const JSONBIN_BIN_ID     = '69c642bfc3097a1dd56613cd'; // фіксований — однаковий на всіх пристроях
+const JSONBIN_BIN_ID     = '69c642bfc3097a1dd56613cd';
 const JSONBIN_BIN_ID_KEY = 'zarplt_bin_id';
+const LS_KEY             = 'zarplt';
 // =============================================
 
 const RATES = [50, 100, 150, 200, 250];
 const DAY_NAMES = ['нд','пн','вт','ср','чт','пт','сб'];
+const MONTH_NAMES = ['','Січень','Лютий','Березень','Квітень','Травень','Червень',
+                     'Липень','Серпень','Вересень','Жовтень','Листопад','Грудень'];
 
-const MONTHS = {
-  '10-2025': { name: 'Жовтень 2025', year: 2025, month: 10 },
-  '11-2025': { name: 'Листопад 2025', year: 2025, month: 11 },
-  '12-2025': { name: 'Грудень 2025', year: 2025, month: 12 },
-  '02-2026': { name: 'Лютий 2026', year: 2026, month: 2 },
-  '03-2026': { name: 'Березень 2026', year: 2026, month: 3 },
+// Базові місяці — завжди мають бути присутні як мінімум
+const BASE_MONTHS = {
+  '10-2025': { name: 'Жовтень 2025',   year: 2025, month: 10 },
+  '11-2025': { name: 'Листопад 2025',  year: 2025, month: 11 },
+  '12-2025': { name: 'Грудень 2025',   year: 2025, month: 12 },
+  '02-2026': { name: 'Лютий 2026',     year: 2026, month: 2  },
+  '03-2026': { name: 'Березень 2026',  year: 2026, month: 3  },
 };
 
-// Seed data from xlsx
+// Робочий об'єкт місяців — буде доповнений з даних
+let MONTHS = Object.assign({}, BASE_MONTHS);
+
 const SEED = {
   '02-2026': {
     days: {
@@ -706,56 +657,30 @@ const SEED = {
       24: {200:1, c200:'леново v340 17'},
       25: {150:2, c150:'hp 840 g1 леново v340 17', 200:1, c200:'леново v340 17'},
     },
-    special: [
-      {label:'ноут 9000', value:1100},
-      {label:'ноут 17400', value:1740},
-    ],
+    special: [{label:'ноут 9000', value:1100},{label:'ноут 17400', value:1740}],
     debt: 0, card: 0
   },
   '11-2025': {
     days: {
-      4:  {200:200},
-      5:  {200:200},
-      6:  {50:1, c50:''},
-      11: {50:3},
-      12: {200:800},
-      14: {200:800},
-      15: {200:400},
-      16: {200:200},
-      18: {50:2},
-      19: {200:450},
-      20: {200:200},
-      21: {200:200},
-      22: {200:200},
-      23: {200:200},
-      25: {200:400},
-      26: {200:400},
-      27: {200:200},
-      28: {200:200},
+      4:{200:200}, 5:{200:200}, 6:{50:1,c50:''}, 11:{50:3},
+      12:{200:800}, 14:{200:800}, 15:{200:400}, 16:{200:200},
+      18:{50:2}, 19:{200:450}, 20:{200:200}, 21:{200:200},
+      22:{200:200}, 23:{200:200}, 25:{200:400}, 26:{200:400},
+      27:{200:200}, 28:{200:200},
     },
-    special: [],
-    debt: 0, card: 0
+    special: [], debt: 0, card: 0
   },
-  '10-2025': {
-    days: {},
-    special: [],
-    debt: 0, card: 0
-  },
-  '12-2025': {
-    days: {},
-    special: [],
-    debt: 0, card: 0
-  },
+  '10-2025': { days:{}, special:[], debt:0, card:0 },
+  '12-2025': { days:{}, special:[], debt:0, card:0 },
 };
 
 let currentKey = '03-2026';
 let data = {};
 let _saveTimer = null;
-// Bin ID: спочатку константа з коду, потім localStorage
 let _binId = JSONBIN_BIN_ID || localStorage.getItem(JSONBIN_BIN_ID_KEY) || null;
 let _saving = false;
 
-// --- Статус збереження ---
+// ─── Статус ───────────────────────────────────
 function setStatus(msg, color) {
   const el = document.getElementById('saveStatus');
   if (!el) return;
@@ -763,48 +688,90 @@ function setStatus(msg, color) {
   el.style.color = color || 'var(--muted)';
 }
 
-// --- Заповнення дефолтними даними ---
+// ─── fillDefaults: seeds відсутні місяці + відновлює MONTHS з data._months ──
 function fillDefaults() {
+  // 1. Відновити збережені місяці зі сховища
+  if (data._months) {
+    MONTHS = Object.assign({}, BASE_MONTHS, data._months);
+  }
+
+  // 2. Заповнити seed-дані для базових місяців
   for (const k in SEED) {
     if (!data[k]) data[k] = JSON.parse(JSON.stringify(SEED[k]));
   }
+
+  // 3. Для всіх відомих місяців — створити порожній запис якщо немає
   for (const k in MONTHS) {
     if (!data[k]) data[k] = { days:{}, special:[], debt:0, card:0 };
   }
 }
 
-// --- Завантаження з JSONBin ---
-async function initData() {
-  setStatus('⏳ Завантаження...', 'var(--muted)');
+// ─── Перебудова <select> з актуального MONTHS ─
+function rebuildSelect() {
+  const sel = document.getElementById('monthSelect');
+  // Сортуємо ключі хронологічно
+  const keys = Object.keys(MONTHS).sort((a, b) => {
+    const [ma, ya] = a.split('-').map(Number);
+    const [mb, yb] = b.split('-').map(Number);
+    return ya !== yb ? ya - yb : ma - mb;
+  });
+  sel.innerHTML = '';
+  keys.forEach(k => {
+    const opt = document.createElement('option');
+    opt.value = k;
+    opt.textContent = MONTHS[k].name;
+    sel.appendChild(opt);
+  });
+  sel.value = currentKey;
+}
 
-  if (!_binId) {
-    fillDefaults();
-    await createBin();
-    return;
+// ─── Ініціалізація: спочатку localStorage, потім фоново JSONBin ──
+function initData() {
+  // 1. Негайно завантажуємо з localStorage — завжди працює
+  const saved = localStorage.getItem(LS_KEY);
+  if (saved) {
+    try { data = JSON.parse(saved); } catch(_) { data = {}; }
   }
+  fillDefaults();
+  rebuildSelect();
+  render();
+  setStatus('', '');
 
+  // 2. Фонова спроба синхронізації з JSONBin (не блокує UI)
+  syncFromCloud();
+}
+
+async function syncFromCloud() {
+  if (!_binId) return; // немає bin — нічого синхронізувати
   try {
     const resp = await fetch(`https://api.jsonbin.io/v3/b/${_binId}/latest`, {
       headers: { 'X-Master-Key': JSONBIN_MASTER_KEY }
     });
-    if (!resp.ok) throw new Error('HTTP ' + resp.status);
+    if (!resp.ok) return; // тихо ігноруємо помилки хмари
     const json = await resp.json();
-    data = json.record || {};
-    fillDefaults();
-    setStatus('✓ Дані завантажено', 'var(--accent2)');
-    setTimeout(() => setStatus(''), 2000);
-  } catch (e) {
-    console.error('Помилка завантаження:', e);
-    setStatus('⚠ Не вдалось завантажити — офлайн-режим', 'var(--red)');
-    const saved = localStorage.getItem('zarplt');
-    if (saved) { try { data = JSON.parse(saved); } catch(_) {} }
-    fillDefaults();
-  }
+    const cloudData = json.record || {};
 
-  render();
+    // Перевіряємо чи хмарні дані новіші (є _months або більше місяців)
+    const localKeys = Object.keys(data).filter(k => k !== '_months').length;
+    const cloudKeys = Object.keys(cloudData).filter(k => k !== '_months').length;
+
+    if (cloudKeys >= localKeys && Object.keys(cloudData).length > 0) {
+      data = cloudData;
+      fillDefaults();
+      // Зберігаємо синхронізовані дані в localStorage
+      localStorage.setItem(LS_KEY, JSON.stringify(data));
+      rebuildSelect();
+      render();
+      setStatus('☁ Синхронізовано', 'var(--accent2)');
+      setTimeout(() => setStatus(''), 2500);
+    }
+  } catch (e) {
+    // Хмара недоступна — мовчки продовжуємо в офлайн-режимі
+    console.warn('JSONBin недоступний, працюємо офлайн:', e.message);
+  }
 }
 
-// --- Створення нової бінки ---
+// ─── Cloud: створення бінки ───────────────────
 async function createBin() {
   try {
     const resp = await fetch('https://api.jsonbin.io/v3/b', {
@@ -819,42 +786,36 @@ async function createBin() {
     });
     const json = await resp.json();
     if (!resp.ok) {
-      console.error('createBin error:', resp.status, JSON.stringify(json));
-      setStatus(`⚠ Помилка ${resp.status}: ${json.message || JSON.stringify(json)}`, 'var(--red)');
-      render();
+      setStatus(`⚠ Помилка ${resp.status}: ${json.message||''}`, 'var(--red)');
       return;
     }
     _binId = json.metadata.id;
     localStorage.setItem(JSONBIN_BIN_ID_KEY, _binId);
-
-    // Показати BIN ID щоб вшити у файл
-    const notice = document.getElementById('binIdNotice');
-    if (notice) {
-      notice.style.display = 'block';
-      document.getElementById('binIdValue').textContent = _binId;
-    }
     setStatus('✓ Сховище створено', 'var(--accent2)');
     setTimeout(() => setStatus(''), 3000);
   } catch (e) {
-    console.error('Помилка створення бінки:', e);
-    setStatus(`⚠ Помилка: ${e.message}`, 'var(--red)');
+    setStatus(`⚠ ${e.message}`, 'var(--red)');
   }
-  render();
 }
 
-// --- Збереження на сервер (з дебаунсом 1.5с) ---
+// ─── autoSave: localStorage миттєво + JSONBin фоново ─
 function autoSave() {
-  localStorage.setItem('zarplt', JSON.stringify(data)); // локальний backup
+  // Зберігаємо MONTHS у data
+  data._months = Object.assign({}, MONTHS);
+
+  // Записуємо в localStorage ОДРАЗУ (синхронно, завжди працює)
+  localStorage.setItem(LS_KEY, JSON.stringify(data));
+  setStatus('💾 Збережено', 'var(--muted)');
+  setTimeout(() => setStatus(''), 1500);
+
+  // Намагаємось синхронізувати з хмарою з дебаунсом
   clearTimeout(_saveTimer);
-  _saveTimer = setTimeout(pushToCloud, 1500);
-  setStatus('✏ Зміни не збережені…', 'var(--accent)');
+  _saveTimer = setTimeout(pushToCloud, 2000);
 }
 
 async function pushToCloud() {
-  if (_saving) return;
-  if (!_binId) { await createBin(); return; }
+  if (_saving || !_binId) return;
   _saving = true;
-  setStatus('⏳ Збереження...', 'var(--muted)');
   try {
     const resp = await fetch(`https://api.jsonbin.io/v3/b/${_binId}`, {
       method: 'PUT',
@@ -864,22 +825,28 @@ async function pushToCloud() {
       },
       body: JSON.stringify(data)
     });
-    if (!resp.ok) throw new Error('HTTP ' + resp.status);
-    setStatus('✓ Збережено', 'var(--accent2)');
-    setTimeout(() => setStatus(''), 2000);
+    if (resp.ok) {
+      setStatus('✓ Збережено', 'var(--accent2)');
+      setTimeout(() => setStatus(''), 2000);
+    }
+    // якщо помилка — не показуємо, localStorage вже збережено
   } catch (e) {
-    console.error('Помилка збереження:', e);
-    setStatus('⚠ Не вдалось зберегти', 'var(--red)');
+    console.warn('JSONBin недоступний:', e.message);
+    // localStorage вже містить актуальні дані — все ок
+    setStatus('💾 Збережено локально', 'var(--muted)');
+    setTimeout(() => setStatus(''), 2000);
   }
   _saving = false;
 }
 
-// Стара кнопка тепер примусово зберігає одразу
 function saveData() {
+  data._months = Object.assign({}, MONTHS);
+  localStorage.setItem(LS_KEY, JSON.stringify(data));
   clearTimeout(_saveTimer);
   pushToCloud();
 }
 
+// ─── Утиліти ─────────────────────────────────
 function getDaysInMonth(year, month) {
   return new Date(year, month, 0).getDate();
 }
@@ -894,23 +861,25 @@ function addMonth() {
   if (!val || !/^\d{2}-\d{4}$/.test(val)) return;
   if (MONTHS[val]) { alert('Такий місяць вже є'); return; }
   const [mm, yyyy] = val.split('-');
-  const monthNames = ['','Січень','Лютий','Березень','Квітень','Травень','Червень','Липень','Серпень','Вересень','Жовтень','Листопад','Грудень'];
-  MONTHS[val] = { name: `${monthNames[+mm]} ${yyyy}`, year: +yyyy, month: +mm };
+  MONTHS[val] = { name: `${MONTH_NAMES[+mm]} ${yyyy}`, year: +yyyy, month: +mm };
   data[val] = { days:{}, special:[], debt:0, card:0 };
-  const sel = document.getElementById('monthSelect');
-  const opt = document.createElement('option');
-  opt.value = val; opt.textContent = MONTHS[val].name;
-  sel.appendChild(opt);
-  sel.value = val;
   currentKey = val;
+  rebuildSelect();
   render();
-  autoSave();
+  autoSave(); // ← тут збережеться data._months з новим місяцем
 }
 
+// ─── Рендер ──────────────────────────────────
 function render() {
   const m = MONTHS[currentKey];
   document.getElementById('subtitle').textContent = m.name;
   document.getElementById('monthSelect').value = currentKey;
+
+  // Борг/картка з поточних даних
+  const d = data[currentKey];
+  document.getElementById('debtInput').value = d.debt || 0;
+  document.getElementById('cardInput').value = d.card || 0;
+
   renderTable();
   renderSpecial();
   recalc();
@@ -995,6 +964,7 @@ function onQty(el) {
 function getAllComments() {
   const set = new Set();
   for (const k in data) {
+    if (k === '_months') continue;
     const days = data[k].days || {};
     for (const day in days) {
       RATES.forEach(r => {
@@ -1031,26 +1001,21 @@ function filterSuggestions(el) {
   box.style.display = 'block';
 }
 
-function showSuggestions(el) {
-  filterSuggestions(el);
-}
+function showSuggestions(el) { filterSuggestions(el); }
 
 function hideSuggestions(el) {
   const day = +el.dataset.day;
   const rate = el.dataset.key.replace('c','');
-  const listId = `dl-${day}-${rate}`;
-  const box = document.getElementById(listId);
+  const box = document.getElementById(`dl-${day}-${rate}`);
   if (box) setTimeout(() => box.style.display = 'none', 150);
 }
 
-function pickSuggestion(e, day, key, value, itemEl) {
+function pickSuggestion(e, day, key, value) {
   e.preventDefault();
   if (!data[currentKey].days[day]) data[currentKey].days[day] = {};
   data[currentKey].days[day][key] = value;
-  // Update input
   const rate = key.replace('c','');
-  const listId = `dl-${day}-${rate}`;
-  const box = document.getElementById(listId);
+  const box = document.getElementById(`dl-${day}-${rate}`);
   if (box) {
     const input = box.previousElementSibling;
     if (input) input.value = value;
@@ -1092,12 +1057,11 @@ function recalc() {
   const extras = d.special.reduce((s,e) => s + (+e.value||0), 0);
   const debt = +(document.getElementById('debtInput').value)||0;
   const card = +(document.getElementById('cardInput').value)||0;
-  if (d.debt !== debt || d.card !== card) {
-    d.debt = debt; d.card = card;
-    autoSave();
-  } else {
-    d.debt = debt; d.card = card;
-  }
+
+  const changed = d.debt !== debt || d.card !== card;
+  d.debt = debt;
+  d.card = card;
+  if (changed) autoSave();
 
   const zaМisyats = mainTotal + extras;
   const naRuky = zaМisyats - debt - card;
@@ -1110,7 +1074,6 @@ function recalc() {
   document.getElementById('naRukyDisplay').textContent = naRuky.toLocaleString('uk') + ' ₴';
   document.getElementById('naRukyBig').textContent = naRuky.toLocaleString('uk') + ' ₴';
   document.getElementById('totalUnits').textContent = totalUnits + ' одиниць';
-
   document.getElementById('debtInput').value = debt;
   document.getElementById('cardInput').value = card;
 }
@@ -1149,13 +1112,14 @@ function toggleTheme() {
   localStorage.setItem('theme', isLight ? 'light' : 'dark');
 }
 
-// Init
-initData();
+// ─── Старт ───────────────────────────────────
 const savedTheme = localStorage.getItem('theme');
 if (savedTheme === 'light') {
   document.documentElement.classList.add('light');
   document.getElementById('themeBtn').textContent = '🌙';
 }
+
+initData();
 </script>
 </body>
 </html>
