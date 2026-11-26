@@ -210,7 +210,7 @@
 
   .payout-row {
     display: grid;
-    grid-template-columns: 1fr 1fr 1fr;
+    grid-template-columns: repeat(5, 1fr);
     gap: 6px;
     margin-bottom: 10px;
   }
@@ -254,6 +254,8 @@
     border-color: var(--accent2);
   }
 
+  .carry-value { font-family: var(--mono); font-size: 0.95rem; font-weight: 700; padding: 4px 0; color: var(--accent); }
+  .carry-value.neg { color: var(--red); }
   .na-ruky-value {
     font-family: var(--mono);
     font-size: 1.2rem;
@@ -315,7 +317,12 @@
 
   tbody tr:last-child { border-bottom: none; }
   tbody tr:hover { background: var(--surface2); }
-  tbody tr.weekend { opacity: 0.5; }
+  tbody tr.weekend td:first-child,
+  tbody tr.weekend td.day-name,
+  tbody tr.weekend td.total-cell,
+  tbody tr.weekend input { opacity: 0.5; }
+  tbody tr.weekend input:focus { opacity: 1; }
+  tbody td:focus-within { z-index: 300; }
 
   tbody td {
     padding: 2px 4px;
@@ -541,7 +548,7 @@
     <div class="card-value red" id="debtDisplay">0 ₴</div>
   </div>
   <div class="card na-ruky-card-summary" style="border-color: var(--accent2);">
-    <div class="card-label" style="color:var(--accent2)">НА РУКИ</div>
+    <div class="card-label" style="color:var(--accent2)">ЗАЛИШОК НА РУКИ</div>
     <div class="card-value green" id="naRukyDisplay">0 ₴</div>
   </div>
 </div>
@@ -554,6 +561,10 @@
 
 <div class="payout-row">
   <div class="payout-card">
+    <label>Переніс з мин. місяця</label>
+    <div class="carry-value" id="carryDisplay">0 ₴</div>
+  </div>
+  <div class="payout-card">
     <label>Борг</label>
     <input type="number" id="debtInput" value="0" oninput="recalc()" placeholder="0">
   </div>
@@ -561,9 +572,14 @@
     <label>На картку за ноутбук</label>
     <input type="number" id="cardInput" value="0" oninput="recalc()" placeholder="0">
   </div>
+  <div class="payout-card">
+    <label>Отримав на руки</label>
+    <input type="number" id="receivedInput" value="0" oninput="recalc()" placeholder="0">
+  </div>
   <div class="payout-card na-ruky-card">
-    <label style="color:var(--accent2)">НА РУКИ</label>
+    <label style="color:var(--accent2)">Залишок на руки</label>
     <div class="na-ruky-value" id="naRukyBig">0 ₴</div>
+    <div class="card-sub">переноситься в наступний місяць</div>
   </div>
 </div>
 
@@ -621,6 +637,9 @@ const LS_KEY             = 'zarplt';
 // =============================================
 
 const RATES = [50, 100, 150, 200, 250];
+// Перенос залишку діє починаючи з цього місяця (старі місяці без поля
+// «Отримав на руки» не переносяться). Формат ММ-РРРР.
+const CARRY_FROM = '11-2026';
 const DAY_NAMES = ['нд','пн','вт','ср','чт','пт','сб'];
 const MONTH_NAMES = ['','Січень','Лютий','Березень','Квітень','Травень','Червень',
                      'Липень','Серпень','Вересень','Жовтень','Листопад','Грудень'];
@@ -873,7 +892,7 @@ function addMonth() {
   if (MONTHS[val]) { alert('Такий місяць вже є'); return; }
   const [mm, yyyy] = val.split('-');
   MONTHS[val] = { name: `${MONTH_NAMES[+mm]} ${yyyy}`, year: +yyyy, month: +mm };
-  data[val] = { days:{}, special:[], debt:0, card:0 };
+  data[val] = { days:{}, special:[], debt:0, card:0, received:0 };
   currentKey = val;
   localStorage.setItem('zarplt_month', currentKey);
   rebuildSelect();
@@ -891,6 +910,7 @@ function render() {
   const d = data[currentKey];
   document.getElementById('debtInput').value = d.debt || 0;
   document.getElementById('cardInput').value = d.card || 0;
+  document.getElementById('receivedInput').value = d.received || 0;
 
   renderTable();
   renderSpecial();
@@ -1011,6 +1031,12 @@ function filterSuggestions(el) {
     `<div class="suggestion-item" onmousedown="pickSuggestion(event,'${day}','c${rate}','${c.replace(/'/g,"\\'")}',this)">${c}</div>`
   ).join('');
   box.style.display = 'block';
+  const r = el.getBoundingClientRect();
+  const h = Math.min(box.scrollHeight, 220);
+  const below = window.innerHeight - r.bottom;
+  box.style.position = 'fixed';
+  box.style.left = r.left + 'px';
+  box.style.top = (below < h + 8 && r.top > below) ? (r.top - h - 2) + 'px' : (r.bottom + 2) + 'px';
 }
 
 function showSuggestions(el) { filterSuggestions(el); }
@@ -1033,6 +1059,7 @@ function pickSuggestion(e, day, key, value) {
     if (input) input.value = value;
     box.style.display = 'none';
   }
+  autoSave();
 }
 
 function updateRowTotal(day) {
@@ -1045,6 +1072,46 @@ function updateRowTotal(day) {
   }
 }
 
+// ─── Баланс і перенос між місяцями ───────────
+function keyBefore(key) {
+  const [mm, yyyy] = key.split('-').map(Number);
+  const pm = mm === 1 ? 12 : mm - 1;
+  const py = mm === 1 ? yyyy - 1 : yyyy;
+  return String(pm).padStart(2, '0') + '-' + py;
+}
+
+function keyAtLeast(a, b) { // a >= b (ключі ММ-РРРР)
+  const [ma, ya] = a.split('-').map(Number);
+  const [mb, yb] = b.split('-').map(Number);
+  return ya !== yb ? ya > yb : ma >= mb;
+}
+
+function monthGross(key) {
+  const d = data[key];
+  const m = MONTHS[key];
+  if (!d || !m) return 0;
+  const days = getDaysInMonth(m.year, m.month);
+  let total = 0;
+  for (let day = 1; day <= days; day++) {
+    const dd = d.days[day] || {};
+    RATES.forEach(r => { total += (dd[r] || 0) * r; });
+  }
+  return total + (d.special || []).reduce((s, e) => s + (+e.value || 0), 0);
+}
+
+function getCarry(key) {
+  if (!keyAtLeast(key, CARRY_FROM)) return 0;
+  const prev = keyBefore(key);
+  if (!MONTHS[prev] || !data[prev] || !keyAtLeast(prev, CARRY_FROM)) return 0;
+  return getBalance(prev);
+}
+
+// Залишок місяця = переніс + нараховано − борг − картка − отримав на руки
+function getBalance(key) {
+  const d = data[key];
+  return getCarry(key) + monthGross(key) - (+d.debt || 0) - (+d.card || 0) - (+d.received || 0);
+}
+
 function recalc() {
   const d = data[currentKey];
   const m = MONTHS[currentKey];
@@ -1052,47 +1119,47 @@ function recalc() {
 
   let sums = {};
   RATES.forEach(r => sums[r] = 0);
-  let mainTotal = 0;
-
   for (let day = 1; day <= days; day++) {
     const dd = d.days[day] || {};
-    RATES.forEach(r => {
-      sums[r] += dd[r]||0;
-      mainTotal += (dd[r]||0)*r;
-    });
+    RATES.forEach(r => { sums[r] += dd[r] || 0; });
   }
-
   RATES.forEach(r => {
-    document.getElementById('sum'+r).textContent = sums[r];
+    document.getElementById('sum' + r).textContent = sums[r];
   });
 
-  const extras = d.special.reduce((s,e) => s + (+e.value||0), 0);
-  const debt = +(document.getElementById('debtInput').value)||0;
-  const card = +(document.getElementById('cardInput').value)||0;
+  const extras = d.special.reduce((s, e) => s + (+e.value || 0), 0);
+  const debt = +(document.getElementById('debtInput').value) || 0;
+  const card = +(document.getElementById('cardInput').value) || 0;
+  const received = +(document.getElementById('receivedInput').value) || 0;
 
-  const changed = d.debt !== debt || d.card !== card;
+  const changed = d.debt !== debt || d.card !== card || (d.received || 0) !== received;
   d.debt = debt;
   d.card = card;
+  d.received = received;
   if (changed) autoSave();
 
-  const zaМisyats = mainTotal + extras;
-  const naRuky = zaМisyats - debt - card;
-  const totalUnits = RATES.reduce((s,r) => s + sums[r], 0);
+  const gross = monthGross(currentKey);
+  const carry = getCarry(currentKey);
+  const naRuky = carry + gross - debt - card - received;
+  const totalUnits = RATES.reduce((s, r) => s + sums[r], 0);
 
-  document.getElementById('grandTotal').textContent = zaМisyats;
-  document.getElementById('totalMonth').textContent = zaМisyats.toLocaleString('uk') + ' ₴';
-  document.getElementById('totalExtras').textContent = extras.toLocaleString('uk') + ' ₴';
-  document.getElementById('debtDisplay').textContent = debt.toLocaleString('uk') + ' ₴';
-  document.getElementById('naRukyDisplay').textContent = naRuky.toLocaleString('uk') + ' ₴';
-  document.getElementById('naRukyBig').textContent = naRuky.toLocaleString('uk') + ' ₴';
+  const fmt = n => n.toLocaleString('uk') + ' ₴';
+  document.getElementById('grandTotal').textContent = gross;
+  document.getElementById('totalMonth').textContent = fmt(gross);
+  document.getElementById('totalExtras').textContent = fmt(extras);
+  document.getElementById('debtDisplay').textContent = fmt(debt);
+  document.getElementById('naRukyDisplay').textContent = fmt(naRuky);
+  document.getElementById('naRukyBig').textContent = fmt(naRuky);
+  const carryEl = document.getElementById('carryDisplay');
+  carryEl.textContent = fmt(carry);
+  carryEl.classList.toggle('neg', carry < 0);
   document.getElementById('totalUnits').textContent = totalUnits + ' одиниць';
-  document.getElementById('debtInput').value = debt;
-  document.getElementById('cardInput').value = card;
 }
 
 function clearMonth() {
   if (!confirm('Очистити всі дані за цей місяць?')) return;
-  data[currentKey] = { days:{}, special:[], debt:0, card:0 };
+  data[currentKey] = { days:{}, special:[], debt:0, card:0, received:0 };
+  document.getElementById('receivedInput').value = 0;
   document.getElementById('debtInput').value = 0;
   document.getElementById('cardInput').value = 0;
   render();
