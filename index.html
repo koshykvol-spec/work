@@ -264,6 +264,57 @@
     margin-top: 2px;
   }
 
+  .entry-section {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 8px 10px;
+    margin-bottom: 6px;
+  }
+  .entry-section h3 {
+    font-family: var(--mono);
+    font-size: 0.58rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--muted);
+    margin-bottom: 6px;
+  }
+  .entry-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+    gap: 6px;
+    align-items: end;
+  }
+  .entry-field label {
+    display: block;
+    font-family: var(--mono);
+    font-size: 0.58rem;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    margin-bottom: 3px;
+  }
+  .entry-pair { display: flex; gap: 4px; }
+  .entry-section input {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    color: var(--text);
+    font-family: var(--mono);
+    font-size: 0.85rem;
+    padding: 5px 7px;
+    border-radius: 5px;
+    outline: none;
+    min-width: 0;
+    transition: border-color 0.15s;
+  }
+  .entry-section input:focus { border-color: var(--accent); }
+  .entry-section input.e-qty { width: 64px; flex: none; text-align: center; }
+  .entry-section input.e-com { flex: 1; }
+  .entry-section input.e-date { width: 100%; }
+  .entry-actions { margin-top: 8px; display: flex; gap: 8px; align-items: center; }
+  tr.flash { animation: rowflash 1.6s ease-out; }
+  @keyframes rowflash { from { background: color-mix(in srgb, var(--accent2) 35%, transparent); } to { background: transparent; } }
+
   .table-wrapper {
     overflow-x: auto;
     overflow-y: auto;
@@ -583,6 +634,15 @@
   </div>
 </div>
 
+<div class="entry-section">
+  <h3>Швидке введення</h3>
+  <div class="entry-grid" id="entryGrid" onkeydown="entryKey(event)"></div>
+  <div class="entry-actions">
+    <button class="btn btn-primary" type="button" onclick="addEntry()">+ Додати запис</button>
+    <span id="entryMsg" style="font-family:var(--mono);font-size:0.72rem;color:var(--muted);"></span>
+  </div>
+</div>
+
 <div class="table-wrapper">
   <table id="mainTable">
     <thead>
@@ -630,7 +690,7 @@
 // localStorage = основне сховище (завжди)
 // JSONBin      = фонова синхронізація (якщо доступний)
 // =============================================
-const JSONBIN_MASTER_KEY = '$2a$10$gDK/9iGL81uYz7ojy1OgcuaExN9iPyogQzxhVb3N2N4w644cEPf8C';
+const JSONBIN_ACCESS_KEY = 'ВСТАВТЕ_СЮДИ_НОВИЙ_ACCESS_KEY';
 const JSONBIN_BIN_ID     = '69c642bfc3097a1dd56613cd';
 const JSONBIN_BIN_ID_KEY = 'zarplt_bin_id';
 const LS_KEY             = 'zarplt';
@@ -774,7 +834,7 @@ async function syncFromCloud() {
   if (!_binId) return; // немає bin — нічого синхронізувати
   try {
     const resp = await fetch(`https://api.jsonbin.io/v3/b/${_binId}/latest`, {
-      headers: { 'X-Master-Key': JSONBIN_MASTER_KEY }
+      headers: { 'X-Access-Key': JSONBIN_ACCESS_KEY }
     });
     if (!resp.ok) return; // тихо ігноруємо помилки хмари
     const json = await resp.json();
@@ -807,7 +867,7 @@ async function createBin() {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
-        'X-Master-Key': JSONBIN_MASTER_KEY,
+        'X-Access-Key': JSONBIN_ACCESS_KEY,
         'X-Bin-Name': 'zarplt',
         'X-Bin-Private': 'false'
       },
@@ -850,7 +910,7 @@ async function pushToCloud() {
       method: 'PUT',
       headers: {
         'Content-Type': 'application/json',
-        'X-Master-Key': JSONBIN_MASTER_KEY
+        'X-Access-Key': JSONBIN_ACCESS_KEY
       },
       body: JSON.stringify(data)
     });
@@ -1191,6 +1251,73 @@ function toggleTheme() {
   localStorage.setItem('theme', isLight ? 'light' : 'dark');
 }
 
+// ─── Швидке введення ─────────────────────────
+function buildEntryForm() {
+  const t = new Date();
+  const today = `${t.getFullYear()}-${String(t.getMonth()+1).padStart(2,'0')}-${String(t.getDate()).padStart(2,'0')}`;
+  let h = `<div class="entry-field"><label>Дата</label><input class="e-date" type="date" id="eDate" value="${today}"></div>`;
+  RATES.forEach(r => {
+    h += `<div class="entry-field"><label>Кількість по ${r} і коментар</label>
+      <div class="entry-pair">
+        <input class="e-qty" type="number" min="0" inputmode="numeric" placeholder="0" id="eq${r}">
+        <input class="e-com" type="text" placeholder="коментар" id="ec${r}" autocomplete="off">
+      </div></div>`;
+  });
+  document.getElementById('entryGrid').innerHTML = h;
+}
+
+function entryKey(e) {
+  if (e.key === 'Enter' && e.target.tagName === 'INPUT') { e.preventDefault(); addEntry(); }
+}
+
+function addEntry() {
+  const msg = document.getElementById('entryMsg');
+  const val = document.getElementById('eDate').value;
+  if (!val) { msg.textContent = 'Оберіть дату'; msg.style.color = 'var(--red)'; return; }
+  const [y, mo, day] = val.split('-').map(Number);
+  const key = String(mo).padStart(2, '0') + '-' + y;
+
+  const vals = RATES.map(r => ({
+    r,
+    q: parseInt(document.getElementById('eq' + r).value, 10) || 0,
+    c: document.getElementById('ec' + r).value.trim()
+  }));
+  if (!vals.some(v => v.q > 0 || v.c)) {
+    msg.textContent = 'Введіть кількість або коментар'; msg.style.color = 'var(--red)'; return;
+  }
+
+  if (!MONTHS[key]) {
+    MONTHS[key] = { name: `${MONTH_NAMES[mo]} ${y}`, year: y, month: mo };
+    data[key] = { days:{}, special:[], debt:0, card:0, received:0 };
+  }
+  if (currentKey !== key) {
+    currentKey = key;
+    localStorage.setItem('zarplt_month', currentKey);
+    rebuildSelect();
+  }
+
+  if (!data[key].days[day]) data[key].days[day] = {};
+  const dd = data[key].days[day];
+  vals.forEach(v => {
+    if (v.q > 0) dd[v.r] = (dd[v.r] || 0) + v.q;
+    if (v.c) dd['c' + v.r] = dd['c' + v.r] ? dd['c' + v.r] + ', ' + v.c : v.c;
+  });
+
+  render();
+  autoSave();
+
+  RATES.forEach(r => {
+    document.getElementById('eq' + r).value = '';
+    document.getElementById('ec' + r).value = '';
+  });
+  const tr = document.getElementById('row-total-' + day)?.parentElement;
+  if (tr) { tr.scrollIntoView({ block: 'center', behavior: 'smooth' }); tr.classList.add('flash'); }
+  msg.textContent = `✓ Додано: ${String(day).padStart(2,'0')}.${String(mo).padStart(2,'0')}.${y}`;
+  msg.style.color = 'var(--accent2)';
+  setTimeout(() => { msg.textContent = ''; }, 2500);
+  document.getElementById('eq' + RATES[0]).focus();
+}
+
 // ─── Старт ───────────────────────────────────
 const savedTheme = localStorage.getItem('theme');
 if (savedTheme === 'light') {
@@ -1198,6 +1325,7 @@ if (savedTheme === 'light') {
   document.getElementById('themeBtn').textContent = '🌙';
 }
 
+buildEntryForm();
 initData();
 </script>
 </body>
